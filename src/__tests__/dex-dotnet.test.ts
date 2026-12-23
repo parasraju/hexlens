@@ -14,6 +14,20 @@ describe('DEX parser', () => {
     expect(detectOS('DEX')).toBe('Android')
   })
 
+  it.each(['035', '037', '038', '039', '040'])('detects and parses DEX version %s', version => {
+    const fixture = buildDEX()
+    fixture.set(new TextEncoder().encode(version), 4)
+    expect(detectFormat(fixture).format).toBe('DEX')
+    expect(parseDEX(fixture)?.version).toBe(version)
+  })
+
+  it('does not claim support for the experimental DEX 041 container', () => {
+    const fixture = buildDEX()
+    fixture.set(new TextEncoder().encode('041'), 4)
+    expect(detectFormat(fixture).format).toBe('Unknown')
+    expect(parseDEX(fixture)).toBeNull()
+  })
+
   it('parses strings, classes and imports', () => {
     const dex = parseDEX(buildDEX())
     expect(dex).not.toBeNull()

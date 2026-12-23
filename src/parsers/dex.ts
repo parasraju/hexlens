@@ -32,11 +32,13 @@ export function parseDEX(data: Uint8Array): DEXData | null {
 
 function parseDEXInner(data: Uint8Array): DEXData | null {
   if (data.length < 0x70) return null
-  if (data[0] !== 0x64 || data[1] !== 0x65 || data[2] !== 0x78 || data[3] !== 0x0A) return null
+  if (data[0] !== 0x64 || data[1] !== 0x65 || data[2] !== 0x78 || data[3] !== 0x0A || data[7] !== 0) return null
 
   const reader = BufferReader.from(data)
 
   const version = String.fromCharCode(data[4], data[5], data[6])
+  // DEX 041 introduces a container layout not supported by this parser.
+  if (!['035', '037', '038', '039', '040'].includes(version)) return null
   const checksum = reader.peekU32(0x08, true)
   const fileSize = reader.peekU32(0x20, true)
   const headerSize = reader.peekU32(0x24, true)

@@ -300,8 +300,9 @@ export function formatScan(summary: ScanSummary, format: string, options: ScanFo
     case 'csv':
       return toScanCSV(summary)
     case 'terminal':
-    default:
       return toScanTable(summary, options)
+    default:
+      throw new Error(`Unsupported scan output format "${format}"`)
   }
 }
 

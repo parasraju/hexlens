@@ -7,7 +7,8 @@ import { toJSON, toMarkdown, toTerminal, toHTML, toSARIF, toYAML, toCSV, toIOC, 
 import { formatYaraMatches } from './reporters/terminal.js'
 import { formatScan } from './reporters/scan.js'
 import { YaraScanner } from './yara/index.js'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
+import { writeReport } from './utils/report-output.js'
 import { resolve } from 'node:path'
 import { VERSION } from './version.js'
 
@@ -23,20 +24,24 @@ program
   .description('Analyze a binary file')
   .argument('<file>', 'Path to the binary file')
   .option('-f, --format <format>', 'Output format', 'terminal')
-  .option('-o, --output <file>', 'Output file path')
+  .option('-o, --output <file>', 'Output file path (must not already exist)')
   .option('--yara <file>', 'YARA rule file to match the binary against')
   .option('--pretty', 'Pretty-print JSON', true)
   .action(async (file: string, options: { format: string; output?: string; yara?: string; pretty: boolean }) => {
     try {
+      const format = options.format.toLowerCase()
+      if (!['terminal', 'json', 'markdown', 'md', 'html', 'sarif', 'yaml', 'yml', 'csv', 'ioc', 'stix'].includes(format)) {
+        throw new Error(`Unsupported output format "${options.format}". Run hexlens formats for supported formats.`)
+      }
       const scanner = options.yara ? await YaraScanner.load(options.yara) : null
-      console.log('Analyzing binary...')
+      console.error('Analyzing binary...')
       const resolved = resolve(file)
       const report = await analyze(resolved)
       const yaraMatches = scanner
         ? scanner.match(await readFile(resolved), resolved)
         : null
 
-      if (options.format === 'ioc' || options.format === 'stix') {
+      if (format === 'ioc' || format === 'stix') {
         if (report.format === 'Unknown') {
           const note = typeof report.metadata.note === 'string'
             ? report.metadata.note
@@ -49,7 +54,7 @@ program
       }
 
       let output: string
-      switch (options.format) {
+      switch (format) {
         case 'json':
           output = toJSON(report, options.pretty)
           break
@@ -83,18 +88,18 @@ program
       }
 
       if (yaraMatches) {
-        if (options.format === 'json') {
+        if (format === 'json') {
           const parsed = JSON.parse(output) as Record<string, unknown>
           parsed.yaraMatches = yaraMatches
           output = JSON.stringify(parsed, null, options.pretty ? 2 : undefined)
-        } else if (options.format === 'terminal') {
+        } else if (format === 'terminal') {
           output += formatYaraMatches(yaraMatches)
         }
       }
 
       if (options.output) {
-        await writeFile(resolve(options.output), output, 'utf-8')
-        console.log(`Report saved to ${options.output}`)
+        await writeReport(options.output, output)
+        console.error(`Report saved to ${options.output}`)
       } else {
         console.log(output)
       }
@@ -109,7 +114,7 @@ program
   .description('Scan a file or folder and summarize every binary in a triage table')
   .argument('<path>', 'File or directory to scan')
   .option('-f, --format <format>', 'Output format (terminal, json, markdown, html, sarif, yaml, csv)', 'terminal')
-  .option('-o, --output <file>', 'Output file path')
+  .option('-o, --output <file>', 'Output file path (must not already exist)')
   .option('--all', 'Include files with unrecognized formats')
   .option('--no-recursive', 'Only scan files directly inside the directory')
   .option('--hidden', 'Include hidden files and directories')
@@ -117,6 +122,10 @@ program
   .option('--pretty', 'Pretty-print JSON', true)
   .action(async (path: string, options: { format: string; output?: string; all?: boolean; recursive: boolean; hidden?: boolean; yara?: string; pretty: boolean }) => {
     try {
+      const format = options.format.toLowerCase()
+      if (!['terminal', 'json', 'markdown', 'md', 'html', 'sarif', 'yaml', 'yml', 'csv'].includes(format)) {
+        throw new Error(`Unsupported scan output format "${options.format}". Run hexlens formats for supported formats.`)
+      }
       process.stderr.write(`Scanning ${path}...\n`)
       const summary = await scan(resolve(path), {
         recursive: options.recursive,
@@ -125,14 +134,14 @@ program
         yara: options.yara,
       })
 
-      const output = formatScan(summary, options.format, {
+      const output = formatScan(summary, format, {
         pretty: options.pretty,
         color: !options.output && Boolean(process.stdout.isTTY),
       })
 
       if (options.output) {
-        await writeFile(resolve(options.output), output, 'utf-8')
-        console.log(`Report saved to ${options.output}`)
+        await writeReport(options.output, output)
+        console.error(`Report saved to ${options.output}`)
       } else {
         console.log(output)
       }
@@ -148,7 +157,7 @@ program
   .argument('<file-a>', 'Path to the first binary')
   .argument('<file-b>', 'Path to the second binary')
   .option('-f, --format <format>', 'Output format (terminal, json)', 'terminal')
-  .option('-o, --output <file>', 'Output file path')
+  .option('-o, --output <file>', 'Output file path (must not already exist)')
   .option('--pretty', 'Pretty-print JSON', true)
   .action(async (fileA: string, fileB: string, options: { format: string; output?: string; pretty: boolean }) => {
     if (options.format !== 'terminal' && options.format !== 'json') {
@@ -168,8 +177,8 @@ program
 
     try {
       if (options.output) {
-        await writeFile(resolve(options.output), output, 'utf-8')
-        console.log(`Report saved to ${options.output}`)
+        await writeReport(options.output, output)
+        console.error(`Report saved to ${options.output}`)
       } else {
         console.log(output)
       }
