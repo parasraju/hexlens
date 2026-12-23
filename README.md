@@ -49,7 +49,7 @@ npx hexlens mcp
 npx hexlens formats
 ```
 
-`analyze` prints a terminal report by default. `--format` also accepts `markdown`, `sarif`, `yaml`, and `csv`. `ioc` and `stix` apply to `analyze` only.
+`analyze` prints a terminal report by default. Progress and save messages go to stderr so machine-readable stdout can be piped directly to other tools. Report destinations must be new paths: `--output` refuses to overwrite any existing file, including the original binary, existing reports and file aliases. `--format` also accepts `markdown`, `sarif`, `yaml`, and `csv`. `ioc` and `stix` apply to `analyze` only.
 
 `scan` summarizes each recognized binary in one table. `--all` includes unrecognized files. `--no-recursive` stays in the top directory. `--hidden` includes dotfiles.
 
@@ -69,7 +69,7 @@ const result = await diff("old.bin", "new.bin")
 
 HexLens reports the following.
 
-- **Format detection.** PE32, PE32+, ELF32, ELF64, Mach-O (including the first slice of a universal binary), WASM, DEX, and .NET. Files that match none of these are reported as unrecognized.
+- **Format detection.** PE32, PE32+, ELF32, ELF64, Mach-O (including the first slice of a universal binary), WASM, DEX (035, 037–040), and .NET. Experimental DEX 041 containers are not supported. Files that match none of these are reported as unrecognized.
 - **Architecture.** x86, x64, ARM, ARM64, MIPS, RISC-V, and PowerPC.
 - **Compiler fingerprinting.** MSVC, GCC, Clang, MinGW, Rustc, Go, Zig, Delphi, Swift, Nim, TinyCC, and the Intel compiler.
 - **Language detection.** C, C++, Rust, Go, Swift, Zig, Nim, D, Delphi, Crystal, Odin, and assembly, with a confidence score.
