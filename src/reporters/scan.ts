@@ -1,7 +1,7 @@
 import type { ScanFile, ScanSummary } from '../scan/index.js'
 import { toMarkdown } from './markdown.js'
 import { toSARIF } from './sarif.js'
-import { toYAML } from './yaml.js'
+import { stringifyYAML, yamlReportData } from './yaml.js'
 
 export interface ScanFormatOptions {
   color?: boolean
@@ -157,30 +157,19 @@ export function toScanMarkdown(summary: ScanSummary): string {
 }
 
 export function toScanYAML(summary: ScanSummary): string {
-  const lines: string[] = []
-  lines.push(`root: "${yamlString(summary.root)}"`)
-  lines.push(`scanned: ${summary.files.length}`)
-  lines.push(`skipped: ${summary.skipped}`)
-  lines.push(`errors: ${summary.errors.length}`)
-  lines.push(`durationMs: ${summary.durationMs}`)
-  lines.push('files:')
-  for (const file of summary.files) {
-    lines.push(`  - path: "${yamlString(file.relativePath)}"`)
-    lines.push(`    risk: "${file.risk}"`)
-    if (file.flags.length === 0) {
-      lines.push('    flags: []')
-    } else {
-      lines.push('    flags:')
-      for (const flag of file.flags) {
-        lines.push(`      - code: "${yamlString(flag.code)}"`)
-        lines.push(`        label: "${yamlString(flag.label)}"`)
-        lines.push(`        severity: "${flag.severity}"`)
-      }
-    }
-    lines.push('---')
-    lines.push(toYAML(file.report))
-  }
-  return lines.join('\n')
+  return stringifyYAML({
+    root: summary.root,
+    scanned: summary.files.length,
+    skipped: summary.skipped,
+    errors: summary.errors.length,
+    durationMs: summary.durationMs,
+    files: summary.files.map(file => ({
+      path: file.relativePath,
+      risk: file.risk,
+      flags: file.flags,
+      report: yamlReportData(file.report),
+    })),
+  })
 }
 
 export function toScanSARIF(summary: ScanSummary): string {
@@ -375,10 +364,6 @@ function csvCell(value: string): string {
 
 function mdCell(value: string): string {
   return value.replace(/\|/g, '\\|')
-}
-
-function yamlString(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 }
 
 function escapeHtml(value: string): string {

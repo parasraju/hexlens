@@ -1,6 +1,6 @@
 {
   "name": "hexlens",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "Open Source Binary Intelligence & Reverse Engineering Framework. Use it from your AI coding agent via MCP. Handed a mystery binary? Analyze it, triage it, and diff it in minutes. Export IOCs as STIX.",
   "homepage": "https://github.com/parasraju/hexlens#readme",
   "repository": {
@@ -16,9 +16,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "bin": {
@@ -33,7 +38,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -68,7 +73,8 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "commander": "^12.1.0",
     "libyara-wasm": "^1.2.1",
-    "terminal-kit": "^3.1.4"
+    "terminal-kit": "^3.1.4",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

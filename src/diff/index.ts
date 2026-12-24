@@ -151,7 +151,11 @@ export function diffBytes(rawA: Uint8Array, rawB: Uint8Array): DiffBytes {
     }
   }
 
-  const similarity = compared === 0 ? 100 : round2(((compared - differingBytes) / compared) * 100)
+  const exactSimilarity = compared === 0 ? 100 : ((compared - differingBytes) / compared) * 100
+  const roundedSimilarity = round2(exactSimilarity)
+  const similarity = (roundedSimilarity === 0 || roundedSimilarity === 100) && exactSimilarity > 0 && exactSimilarity < 100
+    ? exactSimilarity
+    : roundedSimilarity
 
   return {
     sizeA,

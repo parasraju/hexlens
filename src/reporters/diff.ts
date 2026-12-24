@@ -24,7 +24,10 @@ export function toDiffTerminal(result: BinaryDiff): string {
   }
 
   const byteWord = result.bytes.differingBytes === 1 ? 'byte' : 'bytes'
-  lines.push(` Files differ: ${result.bytes.differingBytes} ${byteWord} (${result.bytes.similarity}% similar)`)
+  const similarity = result.bytes.similarity > 99.99 ? '>99.99%'
+    : result.bytes.similarity > 0 && result.bytes.similarity < 0.01 ? '<0.01%'
+    : `${result.bytes.similarity}%`
+  lines.push(` Files differ: ${result.bytes.differingBytes} ${byteWord} (${similarity} similar)`)
   lines.push('')
   lines.push(' Byte differences')
   lines.push(sep)

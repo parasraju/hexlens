@@ -3,6 +3,8 @@ import type { BinaryReport, BinaryMetrics } from '../types/index.js'
 import { toJSON } from '../reporters/json.js'
 import { toMarkdown } from '../reporters/markdown.js'
 import { toYAML } from '../reporters/yaml.js'
+import { toHTML } from '../reporters/html.js'
+import { toTerminal } from '../reporters/terminal.js'
 import { toCSV } from '../reporters/csv.js'
 import { toSARIF } from '../reporters/sarif.js'
 import { toIOC, toSTIX } from '../reporters/ioc.js'
@@ -62,6 +64,24 @@ describe('reporters', () => {
     expect(md).toContain('PE')
     expect(md).toContain('x64')
     expect(md).toContain('Windows')
+  })
+
+  it('labels metric scales consistently in human-readable reports', () => {
+    const report = { ...minReport, metrics: {
+      functionCount: 2, averageFunctionSize: 32, complexityScore: 75,
+      sectionEntropy: 4.5, symbolDensity: 30, instructionDensity: 40, optimizationEstimate: 'Optimized',
+    } }
+    for (const render of [toTerminal, toMarkdown, toHTML]) {
+      const output = render(report)
+      expect(output).toContain('75/100')
+      expect(output).toContain('4.50/8')
+      expect(output).toContain('30.0/100')
+      expect(output).toContain('40.0%')
+      expect(output).toContain('heuristic')
+    }
+    expect(toCSV(report)).toContain('"metrics","instructionDensity","40"')
+    expect(toCSV(report)).toContain('"metrics","averageFunctionSize","32"')
+    expect(toCSV(report)).toContain('"metrics","optimizationEstimate","Optimized"')
   })
 
   it('toYAML produces valid YAML', () => {

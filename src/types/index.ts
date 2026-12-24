@@ -78,8 +78,11 @@ export interface BinaryMetrics {
   functionCount: number
   averageFunctionSize: number
   sectionEntropy: number
+  /** Capped import density heuristic, 0–100; not a percentage of file contents. */
   symbolDensity: number
+  /** Estimated executable section share of the file, 0–100 percent. */
   instructionDensity: number
+  /** Relative complexity heuristic, 0–100; not a probability or risk score. */
   complexityScore: number
   optimizationEstimate: string
 }
@@ -173,7 +176,7 @@ export interface DiffBytes {
   sizeB: number
   identical: boolean
   differingBytes: number
-  /** Share of matching bytes across the longer file, 0–100, two decimal places. */
+  /** Matching-byte share, 0–100; rounded to two decimals unless that would falsely imply 0 or 100. */
   similarity: number
   /** The first differing offsets, at most 10. */
   differences: DiffByteChange[]

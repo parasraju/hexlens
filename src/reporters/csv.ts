@@ -77,6 +77,10 @@ export function toCSV(report: BinaryReport): string {
     rows.push(['metrics', 'functionCount', String(report.metrics.functionCount)])
     rows.push(['metrics', 'complexityScore', String(report.metrics.complexityScore)])
     rows.push(['metrics', 'sectionEntropy', String(report.metrics.sectionEntropy)])
+    rows.push(['metrics', 'averageFunctionSize', String(report.metrics.averageFunctionSize)])
+    rows.push(['metrics', 'symbolDensity', String(report.metrics.symbolDensity)])
+    rows.push(['metrics', 'instructionDensity', String(report.metrics.instructionDensity)])
+    rows.push(['metrics', 'optimizationEstimate', report.metrics.optimizationEstimate])
   }
 
   return rows.map(r => r.map(c => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n')

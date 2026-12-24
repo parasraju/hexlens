@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/banner.png" alt="HexLens" width="720">
+  <img src="https://raw.githubusercontent.com/parasraju/hexlens/master/assets/banner.png" alt="HexLens" width="720">
 </h1>
 
 <p align="center">Analyze a PE, ELF, Mach-O, WASM, DEX, or .NET binary and get a structured report.</p>
@@ -18,7 +18,7 @@ You have a binary and no source. HexLens reads that file and reports the format,
 ## Screenshot
 
 <p align="center">
-  <img src="assets/analyze.png" alt="Terminal report from hexlens analyze /bin/ls" width="720">
+  <img src="https://raw.githubusercontent.com/parasraju/hexlens/master/assets/analyze.png" alt="Terminal report from hexlens analyze /bin/ls" width="720">
 </p>
 
 Terminal report from `hexlens analyze /bin/ls`.
@@ -29,6 +29,8 @@ HexLens needs Node.js 18 or newer.
 
 ```bash
 npm install hexlens
+# Or run without installing globally:
+npx hexlens --version
 ```
 
 ## Usage
@@ -38,6 +40,7 @@ Run these with `npx`, or with `hexlens` after install.
 ```bash
 npx hexlens analyze program.exe
 npx hexlens analyze program.exe --format json
+npx hexlens analyze program.exe --format json --no-pretty
 npx hexlens analyze program.exe --format html --output report.html
 npx hexlens analyze program.exe --format ioc --output iocs.json
 npx hexlens analyze program.exe --format stix --output iocs.stix.json
@@ -53,7 +56,7 @@ npx hexlens formats
 
 `scan` summarizes each recognized binary in one table. `--all` includes unrecognized files. `--no-recursive` stays in the top directory. `--hidden` includes dotfiles.
 
-`diff` compares two files by raw bytes and by analysis report. The format is `terminal` or `json`.
+`diff` compares two files by raw bytes and by analysis report. The format is `terminal` or `json`. For compact JSON, use `--format json --no-pretty` with analyze, scan, or diff.
 
 `tui` opens a keyboard UI for one file. `mcp` serves analyze, scan, and diff to an agent over stdio.
 
@@ -64,6 +67,14 @@ const report = await analyze("program.exe")
 const summary = await scan("./samples", { recursive: true })
 const result = await diff("old.bin", "new.bin")
 ```
+
+## What's new in v0.7.4
+
+- More accurate complexity scores, executable-section percentages, and function-size estimates.
+- Byte similarity no longer rounds unequal files up to 100%, or partial matches down to 0%.
+- Valid YAML for nested reports and multi-file scans; consistent metrics across terminal, HTML, Markdown, CSV, and the TUI.
+- CommonJS and ESM TypeScript imports, compact JSON with `--no-pretty`, and automatic package builds.
+- 146 automated tests, including 15 new regression tests.
 
 ## Features
 
@@ -81,7 +92,8 @@ HexLens reports the following.
 - **Imports and exports.** Import table, export symbols, and imphash.
 - **PE resources.** Version info, icons, manifests, and other embedded resources.
 - **Managed and Dalvik metadata.** .NET assembly name, version, and CLR runtime. DEX classes, methods, and string pools.
-- **Metrics.** Estimated function count, section entropy, complexity, and optimization level.
+- **Metrics.** Estimated function count, section entropy, complexity, and optimization level. Complexity and import density are relative heuristics (0–100), not probabilities or security scores. Code section share estimates executable bytes as a percentage of the file. Metrics are unavailable if the header cannot be parsed.
+- **Byte similarity.** The percentage of matching bytes across the longer file, usually rounded to two decimal places. Extra precision near 0% or 100% avoids falsely implying no matches or identical files.
 - **Graphs.** Import, dependency, and section graphs as Graphviz, Mermaid, or JSON.
 - **Batch scan.** One summary table for a folder, with risk flags.
 - **YARA.** Match files against a rule file. Matching uses libyara compiled to WebAssembly.
