@@ -65,6 +65,27 @@ describe('diff', () => {
     expect(text).toContain('2 bytes')
   })
 
+  it('does not round a partial byte match to 100% or 0%', async () => {
+    const a = new Uint8Array(100000)
+    const b = new Uint8Array(100000)
+    b[0] = 1
+    const pathA = join(root, 'close-a.bin')
+    const pathB = join(root, 'close-b.bin')
+    await writeFile(pathA, a)
+    await writeFile(pathB, b)
+    const close = await diff(pathA, pathB)
+    expect(close.identical).toBe(false)
+    expect(close.bytes.differingBytes).toBe(1)
+    expect(close.bytes.similarity).toBeCloseTo(99.999, 5)
+    expect(toDiffTerminal(close)).toContain('>99.99% similar')
+    b.fill(1)
+    b[0] = 0
+    await writeFile(pathB, b)
+    const distant = await diff(pathA, pathB)
+    expect(distant.bytes.similarity).toBeCloseTo(0.001, 5)
+    expect(toDiffTerminal(distant)).toContain('<0.01% similar')
+  })
+
   it('lists at most 10 differing offsets while counting every byte', async () => {
     const result = await diff(join(root, 'many-a.bin'), join(root, 'many-b.bin'))
 

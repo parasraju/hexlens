@@ -124,7 +124,10 @@ export function toTerminal(report: BinaryReport): string {
     lines.push(sep)
     lines.push(`  Functions:    ${report.metrics.functionCount}`)
     lines.push(`  Avg Fn Size:  ${report.metrics.averageFunctionSize} B`)
-    lines.push(`  Complexity:   ${report.metrics.complexityScore}/100`)
+    lines.push(`  Mean section entropy: ${report.metrics.sectionEntropy.toFixed(2)}/8`)
+    lines.push(`  Code section share (estimate): ${report.metrics.instructionDensity.toFixed(1)}%`)
+    lines.push(`  Import density (heuristic): ${report.metrics.symbolDensity.toFixed(1)}/100`)
+    lines.push(`  Complexity (heuristic): ${report.metrics.complexityScore}/100`)
     lines.push(`  Optim:        ${report.metrics.optimizationEstimate}`)
   }
 

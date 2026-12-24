@@ -143,9 +143,9 @@ export async function analyze(path: string): Promise<BinaryReport> {
   const capabilities = detectCapabilities({ ...pluginCtx, libraries })
 
   const functionSizes = functionSizesFrom(metadata)
-  const metrics = calculateMetrics(sections, data, strings.length, imports.length, functionSizes)
+  const metrics = headerParsed ? calculateMetrics(sections, data, strings.length, imports.length, functionSizes) : null
 
-  const optimization = metrics.optimizationEstimate
+  const optimization = metrics?.optimizationEstimate ?? null
 
   const stripped = inferStripped(format, metadata)
 

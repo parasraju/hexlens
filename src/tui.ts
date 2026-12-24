@@ -225,8 +225,11 @@ function renderOverview(report: BinaryReport): string[] {
     lines.push('')
     lines.push(`${BOLD}Metrics${RESET}`)
     lines.push(`  Function count: ${report.metrics.functionCount}`)
-    lines.push(`  Complexity:     ${report.metrics.complexityScore}/100`)
-    lines.push(`  Section entropy:${report.metrics.sectionEntropy}`)
+    lines.push(`  Avg function size: ${report.metrics.averageFunctionSize} B`)
+    lines.push(`  Complexity (heuristic): ${report.metrics.complexityScore}/100`)
+    lines.push(`  Mean section entropy: ${report.metrics.sectionEntropy.toFixed(2)}/8`)
+    lines.push(`  Code section share (estimate): ${report.metrics.instructionDensity.toFixed(1)}%`)
+    lines.push(`  Import density (heuristic): ${report.metrics.symbolDensity.toFixed(1)}/100`)
     lines.push(`  Optimization:   ${report.metrics.optimizationEstimate}`)
   }
 

@@ -26,7 +26,8 @@ program
   .option('-f, --format <format>', 'Output format', 'terminal')
   .option('-o, --output <file>', 'Output file path (must not already exist)')
   .option('--yara <file>', 'YARA rule file to match the binary against')
-  .option('--pretty', 'Pretty-print JSON', true)
+  .option('--pretty', 'Pretty-print JSON (default)', true)
+  .option('--no-pretty', 'Output compact JSON')
   .action(async (file: string, options: { format: string; output?: string; yara?: string; pretty: boolean }) => {
     try {
       const format = options.format.toLowerCase()
@@ -119,7 +120,8 @@ program
   .option('--no-recursive', 'Only scan files directly inside the directory')
   .option('--hidden', 'Include hidden files and directories')
   .option('--yara <file>', 'YARA rule file to match every scanned file against')
-  .option('--pretty', 'Pretty-print JSON', true)
+  .option('--pretty', 'Pretty-print JSON (default)', true)
+  .option('--no-pretty', 'Output compact JSON')
   .action(async (path: string, options: { format: string; output?: string; all?: boolean; recursive: boolean; hidden?: boolean; yara?: string; pretty: boolean }) => {
     try {
       const format = options.format.toLowerCase()
@@ -158,7 +160,8 @@ program
   .argument('<file-b>', 'Path to the second binary')
   .option('-f, --format <format>', 'Output format (terminal, json)', 'terminal')
   .option('-o, --output <file>', 'Output file path (must not already exist)')
-  .option('--pretty', 'Pretty-print JSON', true)
+  .option('--pretty', 'Pretty-print JSON (default)', true)
+  .option('--no-pretty', 'Output compact JSON')
   .action(async (fileA: string, fileB: string, options: { format: string; output?: string; pretty: boolean }) => {
     if (options.format !== 'terminal' && options.format !== 'json') {
       console.error(`Diff failed: unsupported format "${options.format}" (supported: terminal, json)`)

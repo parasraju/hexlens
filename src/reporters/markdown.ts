@@ -166,9 +166,10 @@ export function toMarkdown(report: BinaryReport): string {
     lines.push('## Binary Metrics')
     lines.push(`- **Function Count:** ${report.metrics.functionCount}`)
     lines.push(`- **Avg Function Size:** ${report.metrics.averageFunctionSize} bytes`)
-    lines.push(`- **Symbol Density:** ${report.metrics.symbolDensity.toFixed(1)}%`)
-    lines.push(`- **Instruction Density:** ${report.metrics.instructionDensity.toFixed(1)}%`)
-    lines.push(`- **Complexity Score:** ${report.metrics.complexityScore}/100`)
+    lines.push(`- **Mean Section Entropy:** ${report.metrics.sectionEntropy.toFixed(2)}/8`)
+    lines.push(`- **Import Density (heuristic):** ${report.metrics.symbolDensity.toFixed(1)}/100`)
+    lines.push(`- **Code Section Share (estimate):** ${report.metrics.instructionDensity.toFixed(1)}%`)
+    lines.push(`- **Complexity Score (heuristic):** ${report.metrics.complexityScore}/100`)
     lines.push(`- **Optimization:** ${report.metrics.optimizationEstimate}`)
     lines.push('')
   }

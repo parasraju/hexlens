@@ -146,8 +146,10 @@ ${report.metrics ? `
 <tr><th>Metric</th><th>Value</th></tr>
 <tr><td>Function Count</td><td>${report.metrics.functionCount}</td></tr>
 <tr><td>Avg Function Size</td><td>${report.metrics.averageFunctionSize} bytes</td></tr>
-<tr><td>Complexity Score</td><td>${report.metrics.complexityScore}/100</td></tr>
-<tr><td>Symbol Density</td><td>${report.metrics.symbolDensity.toFixed(1)}%</td></tr>
+<tr><td>Complexity Score (heuristic)</td><td>${report.metrics.complexityScore}/100</td></tr>
+<tr><td>Mean Section Entropy</td><td>${report.metrics.sectionEntropy.toFixed(2)}/8</td></tr>
+<tr><td>Import Density (heuristic)</td><td>${report.metrics.symbolDensity.toFixed(1)}/100</td></tr>
+<tr><td>Code Section Share (estimate)</td><td>${report.metrics.instructionDensity.toFixed(1)}%</td></tr>
 <tr><td>Optimization Estimate</td><td>${report.metrics.optimizationEstimate}</td></tr>
 </table>` : ''}
 

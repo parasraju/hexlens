@@ -8,15 +8,15 @@ export function calculateMetrics(
   functionSizes: number[] = [],
 ): BinaryMetrics {
   const codeSections = sections.filter(s =>
-    s.permissions.includes('EXEC') && s.size > 0 && !s.permissions.includes('NOBITS')
+    (s.permissions === 'RX' || s.permissions.includes('EXEC')) && s.size > 0 && !s.permissions.includes('NOBITS')
   )
   const totalCodeSize = codeSections.reduce((sum, s) => sum + s.size, 0)
   const sized = functionSizes.filter(n => n > 0 && n < 1_000_000)
-  const functionCount = sized.length >= 3
+  const functionCount = sized.length > 0
     ? sized.length
     : (codeSections.length > 0 ? Math.max(1, Math.round(totalCodeSize / 80)) : 0)
 
-  const averageFunctionSize = sized.length >= 3
+  const averageFunctionSize = sized.length > 0
     ? Math.round(sized.reduce((sum, n) => sum + n, 0) / sized.length)
     : 0
 
@@ -38,10 +38,12 @@ export function calculateMetrics(
     stringCount > 1000 ? 10 : stringCount > 100 ? 5 : 1,
     importCount > 100 ? 10 : importCount > 20 ? 5 : 1,
   ]
-  const complexityScore = Math.min(
-    Math.round(complexityFactors.reduce((a, b) => a + b, 0) * 1.5),
-    100
-  )
+  // The five factors have a combined maximum of 60. This is a relative
+  // complexity heuristic, not a probability or a security assessment.
+  const hasEvidence = sections.length > 0 || sized.length > 0 || stringCount > 0 || importCount > 0
+  const complexityScore = hasEvidence
+    ? Math.min(Math.round(complexityFactors.reduce((a, b) => a + b, 0) * 100 / 60), 100)
+    : 0
 
   const hasDebug = sections.some(s => s.name.startsWith('.debug') || s.name.startsWith('__debug'))
   let optimizationEstimate = 'Unknown'

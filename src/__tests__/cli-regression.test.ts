@@ -83,6 +83,20 @@ describe('CLI report safety and structured output', () => {
     expect(result.stderr).toContain('Analyzing binary')
   })
 
+  it.each([
+    ['analyze', () => [sample]],
+    ['scan', () => [sample]],
+    ['diff', () => [sample, second]],
+  ] as const)('supports compact JSON for %s without changing the default', (command, inputs) => {
+    const defaultResult = run(command, ...inputs(), '--format', 'json')
+    const compactResult = run(command, ...inputs(), '--format', 'json', '--no-pretty')
+    expect(defaultResult.status).toBe(0)
+    expect(compactResult.status).toBe(0)
+    expect(defaultResult.stdout.trim()).toContain('\n')
+    expect(compactResult.stdout.trim()).not.toContain('\n')
+    expect(Object.keys(JSON.parse(compactResult.stdout))).toEqual(Object.keys(JSON.parse(defaultResult.stdout)))
+  })
+
   it.each(['analyze', 'scan'])('rejects unsupported %s output format', (command) => {
     const result = run(command, sample, '--format', 'nonsense')
     expect(result.status).not.toBe(0)
