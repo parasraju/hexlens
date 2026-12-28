@@ -60,6 +60,17 @@ describe('scan', () => {
     )
   })
 
+  it.each([NaN, Infinity, -Infinity])('rejects invalid concurrency %s rather than silently misreporting a scan', async concurrency => {
+    await expect(scan(root, { concurrency })).rejects.toThrow('Scan concurrency must be a finite number')
+  })
+
+  it.each([0, 1, 1.5, 4])('processes every candidate with concurrency %s', async concurrency => {
+    const summary = await scan(root, { concurrency })
+    expect(summary.files).toHaveLength(2)
+    expect(summary.skipped).toBe(2)
+    expect(summary.errors).toHaveLength(0)
+  })
+
   it('supports non-recursive scans', async () => {
     const summary = await scan(root, { recursive: false })
 

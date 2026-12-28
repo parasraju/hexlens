@@ -100,6 +100,11 @@ afterAll(async () => {
 })
 
 describe('hexlens mcp', () => {
+  it('reports the packaged version during MCP initialization', async () => {
+    const { version } = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'utf8'))
+    expect(client!.getServerVersion()?.version).toBe(version)
+  })
+
   it('lists exactly the three tools over stdio', async () => {
     const listed = await client!.listTools()
     expect(listed.tools.map(tool => tool.name).sort()).toEqual([
