@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/hexlens"><img src="https://img.shields.io/npm/v/hexlens" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/hexlens"><img src="https://img.shields.io/npm/dm/hexlens" alt="npm downloads per month"></a>
-  <a href="https://www.npmjs.com/package/hexlens"><img src="https://img.shields.io/npm/l/hexlens" alt="license"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/parasraju/hexlens"></a>
   <img src="https://img.shields.io/badge/language-TypeScript-3178C6" alt="TypeScript">
 </p>
 
@@ -111,4 +111,4 @@ HexLens reports the following.
 
 ## License
 
-MIT
+[MIT License](LICENSE).
