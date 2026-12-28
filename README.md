@@ -68,6 +68,12 @@ const summary = await scan("./samples", { recursive: true })
 const result = await diff("old.bin", "new.bin")
 ```
 
+## What's new in v0.7.5
+
+- CLI `--version` and the MCP server's reported version now derive from the package version, preventing stale version numbers.
+- Batch scan rejects non-finite concurrency values rather than silently returning an empty report or starting unbounded workers; finite values retain the minimum-one-worker behavior.
+- Regression tests cover both version entry points and scan concurrency, including serial and fractional settings.
+
 ## What's new in v0.7.4
 
 - More accurate complexity scores, executable-section percentages, and function-size estimates.

@@ -42,6 +42,13 @@ afterAll(async () => {
 })
 
 describe('CLI report safety and structured output', () => {
+  it('reports the packaged version from --version', async () => {
+    const { version } = JSON.parse(await readFile(resolve('package.json'), 'utf8'))
+    const result = run('--version')
+    expect(result.status).toBe(0)
+    expect(result.stdout.trim()).toBe(version)
+  })
+
   it.each([
     ['analyze', () => [sample]],
     ['scan', () => [sample]],

@@ -48,7 +48,7 @@ export interface ScanOptions {
   includeHidden?: boolean
   /** Path to a YARA rule file. Matches are attached to each file result. */
   yara?: string
-  /** Number of files analyzed in parallel. Defaults to 4. */
+  /** Number of files analyzed in parallel. Defaults to 4; finite values are rounded down and clamped to at least 1. */
   concurrency?: number
 }
 
@@ -76,6 +76,11 @@ const CAPABILITY_FLAGS: Record<string, ScanFlag> = {
  * Analyze every binary under a file or directory path and collect triage flags.
  */
 export async function scan(path: string, options: ScanOptions = {}): Promise<ScanSummary> {
+  const requestedConcurrency = options.concurrency ?? 4
+  if (!Number.isFinite(requestedConcurrency)) {
+    throw new RangeError('Scan concurrency must be a finite number')
+  }
+  const concurrency = Math.max(1, Math.floor(requestedConcurrency))
   const started = Date.now()
   const root = resolve(path)
   const info = await stat(root)
@@ -91,7 +96,6 @@ export async function scan(path: string, options: ScanOptions = {}): Promise<Sca
     : await collectFiles(root, root, options)
 
   const includeUnknown = options.includeUnknown ?? false
-  const concurrency = Math.max(1, options.concurrency ?? 4)
 
   const files: ScanFile[] = []
   const errors: ScanError[] = []
