@@ -30,11 +30,11 @@ export function toSARIF(report: BinaryReport): string {
   if (report.security) {
     const checks = securityChecks(report.format, report.security)
     const byName = new Map(checks.map(check => [check.name, check.enabled]))
-    if (byName.get('ASLR') === false) results.push(sarifResult('HL0002', 'error', 'ASLR is disabled'))
-    if (byName.get('DEP') === false) results.push(sarifResult('HL0003', 'error', 'DEP is disabled'))
-    if (byName.get('NX') === false) results.push(sarifResult('HL0004', 'warning', 'NX is not enabled'))
-    if (byName.get('Timestamp Anomaly') === true) results.push(sarifResult('HL0005', 'warning', 'Timestamp anomaly detected'))
-    if (byName.get('Overlay') === true) results.push(sarifResult('HL0006', 'note', 'Executable overlay present'))
+    if (byName.get('ASLR') === false) results.push(sarifResult(report.file.name, 'HL0002', 'error', 'ASLR is disabled'))
+    if (byName.get('DEP') === false) results.push(sarifResult(report.file.name, 'HL0003', 'error', 'DEP is disabled'))
+    if (byName.get('NX') === false) results.push(sarifResult(report.file.name, 'HL0004', 'warning', 'NX is not enabled'))
+    if (byName.get('Timestamp Anomaly') === true) results.push(sarifResult(report.file.name, 'HL0005', 'warning', 'Timestamp anomaly detected'))
+    if (byName.get('Overlay') === true) results.push(sarifResult(report.file.name, 'HL0006', 'note', 'Executable overlay present'))
   }
 
   for (const cap of report.capabilities) {
@@ -66,14 +66,14 @@ export function toSARIF(report: BinaryReport): string {
   }, null, 2)
 }
 
-function sarifResult(ruleId: string, level: string, text: string): SarifResult {
+function sarifResult(uri: string, ruleId: string, level: string, text: string): SarifResult {
   return {
     ruleId,
     level,
     message: { text },
     locations: [{
       physicalLocation: {
-        artifactLocation: { uri: '' },
+        artifactLocation: { uri },
       },
     }],
   }
