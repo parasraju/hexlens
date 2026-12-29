@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { build } from 'tsup'
+import { buildFixture } from './build-fixtures.js'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -21,23 +21,14 @@ function run(...args: string[]) {
 
 beforeAll(async () => {
   testDir = await mkdtemp(join(process.cwd(), '.hexlens-cli-test-'))
-  await build({
-    entry: [resolve('src/cli.ts')],
-    format: ['esm'],
-    platform: 'node',
-    target: 'node18',
-    outDir: testDir,
-    dts: false,
-    silent: true,
-    clean: false,
-  })
+  await buildFixture('src/cli.ts', testDir)
   cli = join(testDir, 'cli.js')
   sample = join(testDir, 'sample.dex')
   second = join(testDir, 'second.dex')
   const initial = buildDEX()
   await writeFile(sample, initial)
   await writeFile(second, initial)
-}, 30000)
+}, 65_000)
 
 afterAll(async () => {
   if (testDir) await rm(testDir, { recursive: true, force: true })
