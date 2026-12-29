@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BufferReader } from '../utils/buffer-reader.js'
@@ -372,10 +372,27 @@ describe('unrecognized files', () => {
   })
 })
 
-const live = existsSync('/usr/bin/ls') ? it : it.skip
+// Assertions about the GNU coreutils/curl builds below do not describe macOS's
+// system binaries. The native executable check and deterministic fixtures run on all CI hosts.
+const linux64 = process.platform === 'linux' && process.arch === 'x64'
+const lsTest = it.runIf(linux64 && existsSync('/usr/bin/ls'))
+const curlTest = it.runIf(linux64 && existsSync('/usr/bin/curl'))
 
 describe('live system binaries', () => {
-  live('parses /usr/bin/ls without throwing and reports a non-zero entry point', async () => {
+  it('recognizes the running Node executable on the supported platforms', async () => {
+    const expected = new Map([['linux', 'ELF'], ['darwin', 'Mach-O'], ['win32', 'PE']]).get(process.platform)
+    if (!expected) return // Other operating systems are outside this matrix.
+    const file = await open(process.execPath, 'r')
+    try {
+      const header = Buffer.alloc(4096)
+      const { bytesRead } = await file.read(header, 0, header.length, 0)
+      expect(detectFormat(header.subarray(0, bytesRead)).format).toBe(expected)
+    } finally {
+      await file.close()
+    }
+  })
+
+  lsTest('parses /usr/bin/ls without throwing and reports a non-zero entry point', async () => {
     const report = await analyze('/usr/bin/ls')
     expect(report.format).toBe('ELF')
     expect(report.architecture).toBe('x64')
@@ -388,8 +405,7 @@ describe('live system binaries', () => {
     expect(report.language!.confidence).toBeGreaterThanOrEqual(70)
   })
 
-  live('does not flag /usr/bin/curl as MPRESS', async () => {
-    if (!existsSync('/usr/bin/curl')) return
+  curlTest('does not flag /usr/bin/curl as MPRESS', async () => {
     const report = await analyze('/usr/bin/curl')
     expect(report.entryPoint).not.toBe(0)
     expect(report.packer).toBeNull()
@@ -398,7 +414,7 @@ describe('live system binaries', () => {
     expect(curl!.confidence).toBeGreaterThanOrEqual(80)
   })
 
-  live('agrees with the ELF entry point recorded in the file header', async () => {
+  lsTest('agrees with the ELF entry point recorded in the file header', async () => {
     const data = await readFile('/usr/bin/ls')
     const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
     const entry = Number(view.getBigUint64(24, true))

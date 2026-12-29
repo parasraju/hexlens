@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { build } from 'tsup'
+import { buildFixture } from './build-fixtures.js'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -10,38 +10,33 @@ let cli: string
 let sample: string
 let second: string
 
+const CLI_TIMEOUT_MS = 15_000
+
 function run(...args: string[]) {
   return spawnSync(process.execPath, [cli, ...args], {
     encoding: 'utf8',
-    timeout: 15000,
+    timeout: CLI_TIMEOUT_MS,
   })
 }
 
 beforeAll(async () => {
   testDir = await mkdtemp(join(process.cwd(), '.hexlens-cli-test-'))
-  await build({
-    entry: [resolve('src/cli.ts')],
-    format: ['esm'],
-    platform: 'node',
-    target: 'node18',
-    outDir: testDir,
-    dts: false,
-    silent: true,
-    clean: false,
-  })
+  await buildFixture('src/cli.ts', testDir)
   cli = join(testDir, 'cli.js')
   sample = join(testDir, 'sample.dex')
   second = join(testDir, 'second.dex')
   const initial = buildDEX()
   await writeFile(sample, initial)
   await writeFile(second, initial)
-}, 30000)
+}, 65_000)
 
 afterAll(async () => {
   if (testDir) await rm(testDir, { recursive: true, force: true })
 })
 
-describe('CLI report safety and structured output', () => {
+// Some cases start the CLI twice; the suite budget must cover both subprocess
+// deadlines plus fixture I/O. Each individual subprocess still has a hard limit.
+describe('CLI report safety and structured output', { timeout: 2 * CLI_TIMEOUT_MS + 5_000 }, () => {
   it('reports the packaged version from --version', async () => {
     const { version } = JSON.parse(await readFile(resolve('package.json'), 'utf8'))
     const result = run('--version')
