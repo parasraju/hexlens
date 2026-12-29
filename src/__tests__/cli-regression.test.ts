@@ -10,10 +10,12 @@ let cli: string
 let sample: string
 let second: string
 
+const CLI_TIMEOUT_MS = 15_000
+
 function run(...args: string[]) {
   return spawnSync(process.execPath, [cli, ...args], {
     encoding: 'utf8',
-    timeout: 15000,
+    timeout: CLI_TIMEOUT_MS,
   })
 }
 
@@ -41,7 +43,9 @@ afterAll(async () => {
   if (testDir) await rm(testDir, { recursive: true, force: true })
 })
 
-describe('CLI report safety and structured output', () => {
+// Some cases start the CLI twice; the suite budget must cover both subprocess
+// deadlines plus fixture I/O. Each individual subprocess still has a hard limit.
+describe('CLI report safety and structured output', { timeout: 2 * CLI_TIMEOUT_MS + 5_000 }, () => {
   it('reports the packaged version from --version', async () => {
     const { version } = JSON.parse(await readFile(resolve('package.json'), 'utf8'))
     const result = run('--version')

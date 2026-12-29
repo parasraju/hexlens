@@ -38,7 +38,9 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:packed": "node scripts/check-packed.mjs",
+    "ci:verify": "npm run lint && npm test && npm run build && npm run test:packed"
   },
   "engines": {
     "node": ">=18.0.0"
