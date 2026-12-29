@@ -115,6 +115,22 @@ describe('reporters', () => {
     expect(parsed.runs[0].artifacts[0].location.uri).toBe('test.exe')
   })
 
+  it.each([
+    { format: 'PE' as const, name: 'sample.exe', rules: ['HL0002', 'HL0003', 'HL0005', 'HL0006'] },
+    { format: 'ELF' as const, name: 'sample.elf', rules: ['HL0002', 'HL0004', 'HL0006'] },
+  ])('links every $format security finding to the reported artifact', ({ format, name, rules }) => {
+    const report: BinaryReport = {
+      ...minReport, format, file: { ...minReport.file, name },
+      security: { ...minReport.security!, aslr: false, dep: false, nx: false, timestampAnomaly: true, overlay: true },
+    }
+    const [run] = JSON.parse(toSARIF(report)).runs
+    expect(run.artifacts[0].location.uri).toBe(name)
+    expect(run.results.map((result: { ruleId: string }) => result.ruleId).sort()).toEqual(rules)
+    for (const result of run.results) {
+      expect(result.locations[0].physicalLocation.artifactLocation.uri).toBe(name)
+    }
+  })
+
   it('toSARIF reports packer findings', () => {
     const report = { ...minReport, packer: { name: 'UPX', confidence: 90, evidence: ['UPX signature'] } }
     const sarif = toSARIF(report)
