@@ -1,7 +1,7 @@
 import { access, readFile, stat } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { basename } from 'node:path'
-import { analyze } from '../analyze.js'
+import { analyzeBuffer } from '../analyze.js'
 import type {
   Architecture,
   BinaryDiff,
@@ -42,7 +42,8 @@ export async function diff(pathA: string, pathB: string): Promise<BinaryDiff> {
   await assertReadableFile(pathB)
 
   const [rawA, rawB] = await Promise.all([readBinary(pathA), readBinary(pathB)])
-  const [reportA, reportB] = await Promise.all([analyzeOne(pathA), analyzeOne(pathB)])
+  const reportA = analyzeOne(pathA, rawA)
+  const reportB = analyzeOne(pathB, rawB)
 
   return buildDiff(pathA, pathB, rawA, rawB, reportA, reportB)
 }
@@ -82,9 +83,9 @@ async function readBinary(path: string): Promise<Buffer> {
   }
 }
 
-async function analyzeOne(path: string): Promise<BinaryReport> {
+function analyzeOne(path: string, data: Buffer): BinaryReport {
   try {
-    return await analyze(path)
+    return analyzeBuffer(path, data)
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
     throw new DiffError(`failed to analyze ${path}: ${detail}`)

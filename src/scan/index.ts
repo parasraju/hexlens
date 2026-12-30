@@ -2,7 +2,7 @@ import { open, readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join, relative, resolve, sep } from 'node:path'
 import type { BinaryFormat, BinaryReport, YaraMatch } from '../types/index.js'
 import { detectFormat } from '../parsers/format-detector.js'
-import { analyze } from '../analyze.js'
+import { analyzeBuffer } from '../analyze.js'
 import { YaraScanner } from '../yara/index.js'
 
 export type ScanRisk = 'high' | 'medium' | 'low' | 'none'
@@ -91,14 +91,14 @@ export async function scan(path: string, options: ScanOptions = {}): Promise<Sca
 
   const yaraScanner = options.yara ? await YaraScanner.load(options.yara) : null
 
+  const errors: ScanError[] = []
   const candidates = info.isFile()
     ? [{ path: root, relativePath: basename(root) }]
-    : await collectFiles(root, root, options)
+    : await collectFiles(root, root, options, errors)
 
   const includeUnknown = options.includeUnknown ?? false
 
   const files: ScanFile[] = []
-  const errors: ScanError[] = []
   let skipped = 0
   let cursor = 0
 
@@ -123,10 +123,11 @@ export async function scan(path: string, options: ScanOptions = {}): Promise<Sca
       }
 
       try {
-        const report = await analyze(candidate.path)
+        const data = await readFile(candidate.path)
+        const report = analyzeBuffer(candidate.path, data)
         const flags = buildFlags(report)
         const yaraMatches = yaraScanner
-          ? yaraScanner.match(await readFile(candidate.path), candidate.relativePath)
+          ? yaraScanner.match(data, candidate.relativePath)
           : undefined
         files.push({
           path: candidate.path,
@@ -157,10 +158,17 @@ export async function scan(path: string, options: ScanOptions = {}): Promise<Sca
   }
 }
 
-async function collectFiles(root: string, dir: string, options: ScanOptions): Promise<CandidateFile[]> {
+async function collectFiles(root: string, dir: string, options: ScanOptions, errors: ScanError[]): Promise<CandidateFile[]> {
   const recursive = options.recursive ?? true
   const includeHidden = options.includeHidden ?? false
-  const entries = await readdir(dir, { withFileTypes: true })
+  let entries
+  try {
+    entries = await readdir(dir, { withFileTypes: true })
+  } catch (err) {
+    if (dir === root) throw err
+    errors.push({ path: relative(root, dir).split(sep).join('/'), message: errorMessage(err) })
+    return []
+  }
   const files: CandidateFile[] = []
 
   for (const entry of entries) {
@@ -171,7 +179,10 @@ async function collectFiles(root: string, dir: string, options: ScanOptions): Pr
 
     if (entry.isDirectory()) {
       if (EXCLUDED_DIRS.has(entry.name)) continue
-      if (recursive) files.push(...await collectFiles(root, fullPath, options))
+      if (recursive) {
+        const children = await collectFiles(root, fullPath, options, errors)
+        for (const child of children) files.push(child)
+      }
       continue
     }
 

@@ -4,7 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
-import { analyze } from '../analyze.js'
+import { analyzeBuffer } from '../analyze.js'
 import { diff } from '../diff/index.js'
 import { scan } from '../scan/index.js'
 import type { ScanSummary } from '../scan/index.js'
@@ -98,10 +98,11 @@ async function analyzeForTool(path: string, yaraRules?: string): Promise<McpAnal
   const rulesPath = yaraRules === undefined ? undefined : resolve(yaraRules)
   try {
     const scanner = rulesPath === undefined ? null : await YaraScanner.load(rulesPath)
-    const report = await analyze(resolved)
+    const data = await readFile(resolved)
+    const report = analyzeBuffer(resolved, data)
     if (report.format === 'Unknown') throw new Error(unrecognizedMessage(report, resolved))
     if (!scanner) return report
-    const yaraMatches = scanner.match(await readFile(resolved), resolved)
+    const yaraMatches = scanner.match(data, resolved)
     return { ...report, yaraMatches }
   } catch (err) {
     throw new Error(publicError(resolved, err))
