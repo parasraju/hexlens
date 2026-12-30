@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { analyzeBuffer } from './analyze.js'
 import { Command } from 'commander'
 import { analyze, diffOrExit, scan } from './index.js'
 import { startMcpServer } from './mcp/index.js'
@@ -37,9 +38,10 @@ program
       const scanner = options.yara ? await YaraScanner.load(options.yara) : null
       console.error('Analyzing binary...')
       const resolved = resolve(file)
-      const report = await analyze(resolved)
+      const data = await readFile(resolved)
+      const report = analyzeBuffer(resolved, data)
       const yaraMatches = scanner
-        ? scanner.match(await readFile(resolved), resolved)
+        ? scanner.match(data, resolved)
         : null
 
       if (format === 'ioc' || format === 'stix') {

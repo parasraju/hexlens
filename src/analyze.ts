@@ -8,8 +8,10 @@ import { buildAllGraphs } from './engine/index.js'
 import { hashes, computeImphash } from './utils/hash.js'
 
 export async function analyze(path: string): Promise<BinaryReport> {
-  const raw = await readFile(path)
-  const data = raw
+  return analyzeBuffer(path, await readFile(path))
+}
+
+export function analyzeBuffer(path: string, data: Buffer): BinaryReport {
 
   const { format, endianness } = detectFormat(data)
   const architecture = detectArchitecture(data, format)
@@ -17,7 +19,7 @@ export async function analyze(path: string): Promise<BinaryReport> {
 
   const fileInfo = {
     name: path.split(/[/\\]/).pop() || path,
-    size: raw.length,
+    size: data.length,
     ...hashes(data),
   }
 
